@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🌟 Interactive Energy Quiz  🌟</title>
+<style>
+    body {
+        font-family: 'Comic Sans MS', Arial, sans-serif;
+        text-align: center;
+        margin: 0;
+        padding: 0;
+        background: linear-gradient(135deg, #c3ecff, #ffe3f1);
+        height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+
+    #quiz-wrapper {
+        width: 550px;
+        background: #fff;
+        padding: 30px;
+        border-radius: 20px;
+        box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+        text-align: center;
+    }
+
+    h1 {
+        font-size: 28px;
+        margin-bottom: 20px;
+        color: #333;
+        animation: fadeIn 1s ease-out;
+    }
+
+    h2#energy-type {
+        font-size: 22px;
+        margin: 10px 0;
+        color: #555;
+        transition: all 0.5s;
+    }
+
+    #question {
+        font-size: 20px;
+        margin-bottom: 20px;
+        min-height: 60px;
+    }
+
+    #options button {
+        margin: 10px;
+        padding: 12px 25px;
+        font-size: 16px;
+        border-radius: 12px;
+        border: none;
+        cursor: pointer;
+        background: linear-gradient(90deg, #f6d365, #fda085);
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+    }
+
+    #options button:hover {
+        transform: scale(1.1);
+        background: linear-gradient(90deg, #f093fb, #f5576c);
+        box-shadow: 0 6px 15px rgba(0,0,0,0.3);
+    }
+
+    #feedback {
+        margin-top: 20px;
+        font-size: 22px;
+        font-weight: bold;
+        min-height: 40px;
+        transition: transform 0.3s ease;
+    }
+
+    #score {
+        margin-top: 20px;
+        font-size: 22px;
+        color: #333;
+    }
+
+    @keyframes bounce {
+        0% {transform: scale(1);}
+        50% {transform: scale(1.3);}
+        100% {transform: scale(1);}
+    }
+
+    @keyframes fadeIn {
+        0% {opacity:0;}
+        100% {opacity:1;}
+    }
+
+</style>
+</head>
+<body>
+
+<div id="quiz-wrapper">
+    <h1>🌟 Energy Quiz 🌟</h1>
+    <h2 id="energy-type">Energy Type</h2>
+    <h2 id="question">Question will appear here</h2>
+    <div id="options"></div>
+    <p id="feedback"></p>
+    <p id="score"></p>
+</div>
+
+<audio id="correct-sound" src="https://www.soundjay.com/buttons/sounds/button-4.mp3"></audio>
+<audio id="wrong-sound" src="https://www.soundjay.com/buttons/sounds/button-10.mp3"></audio>
+
+<script>
+const questions = [
+  // Gravity
+  {type:"🌍 Gravity Energy", question:"Energy of a lifted rock", options:["🔥 Heat","🏃 Kinetic","🌌 Gravitational","🔊 Sound"], answer:"🌌 Gravitational"},
+  {type:"🌍 Gravity Energy", question:"Gravity pulls things", options:["⬆️ Up","⬇️ Down","↔️ Sideways","🌌 Out"], answer:"⬇️ Down"},
+  {type:"🌍 Gravity Energy", question:"Ball falling changes to", options:["🏃 Kinetic","🔥 Heat","🔊 Sound","💡 Light"], answer:"🏃 Kinetic"},
+  {type:"🌍 Gravity Energy", question:"Gravity depends on", options:["⚖️ Mass & distance","🔹 Shape","🎨 Color","⏰ Time"], answer:"⚖️ Mass & distance"},
+  {type:"🌍 Gravity Energy", question:"No gravity in", options:["🌎 Earth","🌌 Space","🌊 Sea","💨 Air"], answer:"🌌 Space"},
+
+  // Kinetic
+  {type:"⚡ Kinetic Energy", question:"Kinetic means", options:["🛑 Still","🏃 Moving","❄️ Cold","💾 Stored"], answer:"🏃 Moving"},
+  {type:"⚡ Kinetic Energy", question:"More speed =", options:["⬇️ Less energy","⬆️ More energy","➡️ Same","❌ None"], answer:"⬆️ More energy"},
+  {type:"⚡ Kinetic Energy", question:"A rolling ball has", options:["⚡ Potential","🏃 Kinetic","🔥 Heat","☀️ Solar"], answer:"🏃 Kinetic"},
+  {type:"⚡ Kinetic Energy", question:"Depends on", options:["⚖️ Mass & speed","🎨 Color","⏱️ Time","🔹 Shape"], answer:"⚖️ Mass & speed"},
+  {type:"⚡ Kinetic Energy", question:"A parked car has", options:["🏃 Kinetic","⚡ Potential","🔊 Sound","☀️ Solar"], answer:"⚡ Potential"},
+
+  // Hydro
+  {type:"💧 Hydro Energy", question:"Hydro power uses", options:["🌬️ Wind","💧 Water","🔥 Heat","🔥 Fire"], answer:"💧 Water"},
+  {type:"💧 Hydro Energy", question:"Water moves a", options:["🌀 Fan","⚙️ Turbine","🚗 Engine","🔲 Panel"], answer:"⚙️ Turbine"},
+  {type:"💧 Hydro Energy", question:"Produces", options:["💡 Light","⚡ Electricity","🔊 Sound","💨 Air"], answer:"⚡ Electricity"},
+  {type:"💧 Hydro Energy", question:"Hydro power is", options:["♻️ Renewable","❌ Non-renewable","💨 Dirty","🌵 Rare"], answer:"♻️ Renewable"},
+  {type:"💧 Hydro Energy", question:"Dams can harm", options:["🐟 Fish","☁️ Clouds","🌱 Soil","💨 Air"], answer:"🐟 Fish"},
+
+  // Sound
+  {type:"🔊 Sound Energy", question:"Made by", options:["🎵 Vibration","💡 Light","🔥 Heat","💧 Water"], answer:"🎵 Vibration"},
+  {type:"🔊 Sound Energy", question:"Travels fastest in", options:["💨 Air","💧 Water","🔩 Steel","🌌 Space"], answer:"🔩 Steel"},
+  {type:"🔊 Sound Energy", question:"Pitch depends on", options:["🎶 Frequency","📏 Size","🎨 Color","🔹 Shape"], answer:"🎶 Frequency"},
+  {type:"🔊 Sound Energy", question:"Loudness depends on", options:["📢 Amplitude","📏 Height","⚡ Speed","🎨 Color"], answer:"📢 Amplitude"},
+  {type:"🔊 Sound Energy", question:"Example", options:["🔔 Bell","💡 Bulb","🪨 Rock","☁️ Cloud"], answer:"🔔 Bell"},
+
+  // Solar
+  {type:"☀️ Solar Energy", question:"Source", options:["🌙 Moon","☀️ Sun","🌎 Earth","🔥 Fire"], answer:"☀️ Sun"},
+  {type:"☀️ Solar Energy", question:"Solar panels make", options:["🔥 Heat","⚡ Electricity","🌬️ Wind","🔊 Sound"], answer:"⚡ Electricity"},
+  {type:"☀️ Solar Energy", question:"Used in", options:["🍳 Solar cooker","💧 Dam","🚗 Car","🌬️ Fan"], answer:"🍳 Solar cooker"},
+  {type:"☀️ Solar Energy", question:"Solar is", options:["♾️ Endless","❌ Polluting","🪨 Fossil","🌵 Rare"], answer:"♾️ Endless"},
+  {type:"☀️ Solar Energy", question:"Cloudy day =", options:["⬆️ More power","⬇️ Less power","➡️ Same","❌ None"], answer:"⬇️ Less power"},
+
+  // Nuclear
+  {type:"☢️ Nuclear Energy", question:"Comes from", options:["⚛️ Nucleus","💡 Electrons","☀️ Sunlight","🔥 Fire"], answer:"⚛️ Nucleus"},
+  {type:"☢️ Nuclear Energy", question:"Process", options:["💥 Fission","🌞 Fusion","💨 Friction","❄️ Freezing"], answer:"💥 Fission"},
+  {type:"☢️ Nuclear Energy", question:"Fuel", options:["🪨 Coal","☢️ Uranium","💨 Gas","🛠️ Iron"], answer:"☢️ Uranium"},
+  {type:"☢️ Nuclear Energy", question:"Produces", options:["🔥 Heat","🔊 Sound","💨 Wind","💡 Light"], answer:"🔥 Heat"},
+  {type:"☢️ Nuclear Energy", question:"Problem", options:["🗑️ Waste","💨 Air","🔊 Noise","💰 Cost"], answer:"🗑️ Waste"},
+
+  // Geothermal
+  {type:"🌋 Geothermal Energy", question:"Source", options:["☀️ Sun","🌍 Earth’s heat","🌬️ Wind","🌊 Waves"], answer:"🌍 Earth’s heat"},
+  {type:"🌋 Geothermal Energy", question:"Found near", options:["🌋 Volcanoes","🌲 Forests","❄️ Poles","🏜️ Deserts"], answer:"🌋 Volcanoes"},
+  {type:"🌋 Geothermal Energy", question:"Uses", options:["💨 Steam","💨 Gas","🛢️ Oil","❄️ Ice"], answer:"💨 Steam"},
+  {type:"🌋 Geothermal Energy", question:"Turns a", options:["⚙️ Turbine","🌀 Fan","🔲 Panel","🔧 Pipe"], answer:"⚙️ Turbine"},
+  {type:"🌋 Geothermal Energy", question:"It is", options:["♻️ Renewable","❌ Non-renewable","🪨 Fossil","⛔ Finite"], answer:"♻️ Renewable"},
+
+  // Wind
+  {type:"🌬️ Wind Energy", question:"Source", options:["💨 Air motion","💧 Water","🔥 Heat","🔥 Fire"], answer:"💨 Air motion"},
+  {type:"🌬️ Wind Energy", question:"Wind turns", options:["⚙️ Turbine","💧 Pump","🚗 Engine","🔲 Panel"], answer:"⚙️ Turbine"},
+  {type:"🌬️ Wind Energy", question:"Makes", options:["⚡ Electricity","🔥 Heat","💡 Light","🔊 Sound"], answer:"⚡ Electricity"},
+  {type:"🌬️ Wind Energy", question:"Wind farms built in", options:["🏞️ Open areas","🕳️ Caves","🕳️ Tunnels","🌲 Forests"], answer:"🏞️ Open areas"},
+  {type:"🌬️ Wind Energy", question:"Wind energy is", options:["♻️ Renewable","❌ Non-renewable","🧪 Chemical","🪨 Fossil"], answer:"♻️ Renewable"}
+];
+
+let current = 0;
+let score = 0;
+
+function loadQuestion() {
+    const q = questions[current];
+    document.getElementById("energy-type").innerText = q.type;
+    document.getElementById("question").innerHTML = q.question;
+    const optionsDiv = document.getElementById("options");
+    optionsDiv.innerHTML = "";
+    const feedback = document.getElementById("feedback");
+    feedback.innerHTML = "";
+    feedback.style.transform = "scale(1)";
+
+    q.options.forEach(option => {
+        const btn = document.createElement("button");
+        btn.innerHTML = option;
+        btn.onclick = () => checkAnswer(option);
+        optionsDiv.appendChild(btn);
+    });
+}
+
+function checkAnswer(selected) {
+    const feedback = document.getElementById("feedback");
+    const correctSound = document.getElementById("correct-sound");
+    const wrongSound = document.getElementById("wrong-sound");
+
+    if(selected === questions[current].answer){
+        score++;
+        feedback.innerHTML = `✅ Correct! 🎉`;
+        feedback.style.color = "green";
+        feedback.style.animation = "bounce 0.5s";
+        correctSound.play();
+    } else {
+        feedback.innerHTML = `❌ Wrong! Correct answer: ${questions[current].answer} 😢`;
+        feedback.style.color = "red";
+        feedback.style.animation = "bounce 0.5s";
+        wrongSound.play();
+    }
+
+    current++;
+    if(current < questions.length){
+        setTimeout(loadQuestion, 1500);
+    } else {
+        setTimeout(() => {
+            document.getElementById("quiz-wrapper").innerHTML = `<h1>🎉 Quiz Completed! 🎉</h1><h2>Your score: ${score} / ${questions.length}</h2>`;
+        }, 1500);
+    }
+}
+
+loadQuestion();
+</script>
+
+</body>
+</html>
